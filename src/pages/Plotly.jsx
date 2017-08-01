@@ -261,91 +261,45 @@ export default class Plotly extends React.Component {
       this.Plotly.newPlot('Plot2', data2,layout2,config);
       this.Plotly.newPlot('Plot3', data3,layout3,config);
     }
-    getRandomInt(min, max) {
-      min = Math.ceil(min);
-      max = Math.floor(max);
-      return Math.floor(Math.random() * (max - min)) + min; //The maximum is exclusive and the minimum is inclusive
-    }
-    Randomize(){
-      this.Plotly.animate('Plot1', {
-        data: [{y: [this.getRandomInt(1,700), this.getRandomInt(1,700), this.getRandomInt(1,700), this.getRandomInt(1,700), this.getRandomInt(1,700), this.getRandomInt(1,700)]},{y: [this.getRandomInt(1,700), this.getRandomInt(1,700), this.getRandomInt(1,700), this.getRandomInt(1,700), this.getRandomInt(1,700), this.getRandomInt(1,700)]}],
-        traces: [0,1],
-        layout: {}
-      }, {
-        transition: {
-          duration: 500,
-          easing: 'cubic-in-out'
-        }
-      })
-    }
-    Randomize2(){
-      let rand1 = this.getRandomInt(1,60)
-      let rand2 = this.getRandomInt(1,30)
-      let rand3 = 100 - (rand2 + rand1)
-      this.Plotly.animate('Plot2', {
-        data: [{values:[rand1, rand2, rand3]}],
-        traces: [0],
-        layout: {}
-      }, {
-        transition: {
-          duration: 500,
-          easing: 'cubic-in-out'
-        }
-      })
-    }
-    Randomize3(){
-      this.Plotly.animate('Plot3', {
-        data: [{y: [this.getRandomInt(200000.00,1000000.00), this.getRandomInt(200000.00,1000000.00), this.getRandomInt(200000.00,1000000.00), this.getRandomInt(200000.00,1000000.00), this.getRandomInt(200000.00,1000000.00), this.getRandomInt(200000.00,1000000.00)]}],
-        traces: [0],
-        layout: {}
-      }, {
-        transition: {
-          duration: 500,
-          easing: 'cubic-in-out'
-        }
-      })
-    }
-    render() {
 
+    render() {
         return (
-          <AboutSection style={(this.state.RemoveOnScroll) ? RemoveOnScroll : {}}>
-            <Content>
-                <StyledHeader>
-                    <BackgroundText><b>Solutions</b></BackgroundText>
-                    <TitlePop><b>Plotly.js</b></TitlePop>
-                </StyledHeader>
-                <div>
-                    <StyledP>
-                      Here is a set of examples where I use <WorpPop><a href="http://google.com" target="_blank">plotly.js</a></WorpPop> to create dynamic, beautiful graphs, and charts.
-                      <br/>
-                      <br/>
-                    </StyledP>
-                    <br class="clear"/>
-                    <div id="Plot1"></div>
-                    <Button onClick={this.Randomize.bind(this)} >Randomize</Button>
-                    <StyledP2>
-                      <br/>
-                      <br/>
-                      These graphs are completely dynamic. Only requiring an array for both X and Y axis, and an Array of labels.  Every aspect of these graphs can be styled.
-                      <br/>
-                      <br/>
-                    </StyledP2>
-                    <br class="clear"/>
-                    <div id="Plot2"></div>
-                    <Button onClick={this.Randomize2.bind(this)} >Randomize</Button>
-                    <StyledP>
-                      <br/>
-                      <br/>
-                      You can also have a combinations of different graph types, shown below is a combination of a scatter plot and a line graph. There is also a wide range of customizable option not shown here such as annotations, Error bars, Map graphs, 3D Graphs, and many more.
-                      <br/>
-                      <br/>
-                    </StyledP>
-                    <br class="clear"/>
-                    <div id="Plot3"></div>
-                    <Button onClick={this.Randomize3.bind(this)} >Randomize</Button>
-                </div>
-            </Content>
-        </AboutSection>
+              <AboutSection style={(this.state.RemoveOnScroll) ? RemoveOnScroll : {}}>
+                <Content>
+                    <StyledHeader>
+                        <BackgroundText><b>Solutions</b></BackgroundText>
+                        <TitlePop><b>Plotly.js</b></TitlePop>
+                    </StyledHeader>
+                    <div>
+                        <StyledP>
+                          Here is a set of examples where I use <WorpPop><a href="https://plot.ly/javascript/" target="_blank">plotly.js</a></WorpPop> to create dynamic, beautiful graphs, and charts.
+                          <br/>
+                          <br/>
+                        </StyledP>
+                        <br class="clear"/>
+                        <div id="Plot1"></div>
+                        <StyledP2>
+                          <br/>
+                          <br/>
+                          These graphs are completely dynamic. Only requiring an array for both X and Y axis, and an Array of labels.  Every aspect of these graphs can be styled.
+                          <br/>
+                          <br/>
+                        </StyledP2>
+                        <br class="clear"/>
+                        <div id="Plot2"></div>
+                        <StyledP>
+                          <br/>
+                          <br/>
+                          You can also have a combinations of different graph types, shown below is a combination of a scatter plot and a line graph. There is also a wide range of customizable option not shown here such as annotations, Error bars, Map graphs, 3D Graphs, and many more.
+                          <br/>
+                          <br/>
+                        </StyledP>
+                        <br class="clear"/>
+                        <div id="Plot3"></div>
+                    </div>
+                </Content>
+            </AboutSection>
         );
+
     }
 }
