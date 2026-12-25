@@ -1,6 +1,5 @@
 export const ttl = 5_184_000
-export const namespace = 'dirtyredz-review'
-export const types = {
+const types = {
   html: 'text/html; charset=utf-8',
   md: 'text/html; charset=utf-8',
   css: 'text/css; charset=utf-8',

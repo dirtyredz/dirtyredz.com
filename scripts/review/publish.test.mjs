@@ -1,36 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile, symlink } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { prepare, publish, run } from './publish.mjs'
-
-const shell = process.platform === 'win32' ? 'powershell' : 'pwsh'
-const childEnv = Object.fromEntries(
-  [
-    'PATH',
-    'PATHEXT',
-    'SystemDrive',
-    'ProgramData',
-    'ALLUSERSPROFILE',
-    'WINDIR',
-    'ComSpec',
-    'LOCALAPPDATA',
-    'APPDATA',
-    'SystemRoot',
-    'TEMP',
-    'TMP',
-    'HOME',
-    'USERPROFILE',
-  ].map((k) => [k, process.env[k]]),
-)
-function invoke(...args) {
-  return spawnSync(shell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', ...args], {
-    encoding: 'utf8',
-    cwd: resolve('.tmp'),
-    env: childEnv,
-  })
-}
+import { invoke } from './test-shell.mjs'
 
 async function fixture(t) {
   await mkdir('.tmp', { recursive: true })
@@ -111,77 +84,4 @@ test('Markdown keeps escaped HTML and relative image paths', async (t) => {
   assert.match(html, /<h1>Heading/)
   assert.match(html, /&lt;script&gt;/)
   assert.match(html, /src="one.png"/)
-})
-
-test('setup creates or reuses exact owner policy before secrets and deploy, stops on conflict', () => {
-  const fake = `
- $env:CLOUDFLARE_ACCOUNT_ID='fixture'
- $env:CLOUDFLARE_API_TOKEN='fixture'
- $env:REVIEW_ISSUER='https://fixture.cloudflareaccess.com'
- $env:REVIEW_OWNER='reader' + [char]64 + 'invalid'
- $global:events=[Collections.Generic.List[string]]::new()
- function Test-Path { return $true }
- function Invoke-RestMethod($Uri,$Body) {
-   $path=($Uri -split 'fixture/')[1].Split('?')[0]
-   $events.Add($path)
-   $result=switch ($path) {
-     'access/apps' {
-       if($Body){
-         $global:app=[Text.Encoding]::UTF8.GetString($Body)|ConvertFrom-Json
-         $app | Add-Member id app
-         $app | Add-Member aud target
-       }
-       $global:app
-     }
-     'access/apps/app' { $global:app }
-     'access/apps/app/policies' { $global:app.policies }
-     'access/identity_providers' {
-       if($Body){$global:otp=@{type='onetimepin';id='otp'}}
-       $global:otp
-     }
-     'storage/kv/namespaces' {
-       if($Body){$global:space=@{title='dirtyredz-review';id='fixture'}}
-       $global:space
-     }
-     default { throw 'unexpected request' }
-   }
-   @{success=$true;result=$result}
- }
- function node {
-   $events.Add($args[1])
-   $config=Get-Content -Raw -LiteralPath $args[-1]|ConvertFrom-Json
-   if ($config.workers_dev -or $config.preview_urls -or $config.routes.Count -ne 4 -or $config.kv_namespaces[0].id -ne 'fixture'){throw 'config'}
-   if ($args[1] -eq 'secret'){
-     $settings=$input|ConvertFrom-Json
-     if($settings.OWNER -ne $env:REVIEW_OWNER -or $settings.AUDIENCE -ne 'target'){throw 'secrets'}
-   }
-   $global:LASTEXITCODE=0
- }
- & ../scripts/review/setup.ps1 -Live
- $events -join ','
- $events.Clear()
- & ../scripts/review/setup.ps1 -Live
- $events -join ','
- $events.Clear()
- $app.policies[0].include[0].email.email='other'
- & ../scripts/review/setup.ps1 -Live
- $events -join ','
- `
-  const result = invoke('-Command', fake)
-  const lines = result.stdout.trim().split(/\r?\n/)
-  assert.equal(result.stderr, '', result.stdout + result.stderr)
-  assert.deepEqual(
-    lines.filter((_, i) => i % 2 === 0),
-    ['OK', 'OK', 'FAILED'],
-    result.stdout,
-  )
-  assert.match(
-    lines[1],
-    /identity_providers,access\/identity_providers,access\/apps,access\/apps\/app,access\/apps\/app\/policies,storage\/kv\/namespaces,storage\/kv\/namespaces,secret,deploy$/,
-  )
-  assert.match(
-    lines[3],
-    /^access\/apps,access\/identity_providers,access\/apps\/app,access\/apps\/app\/policies,storage\/kv\/namespaces,secret,deploy$/,
-  )
-  assert.doesNotMatch(lines[5], /storage|secret|deploy/)
 })

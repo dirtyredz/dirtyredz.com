@@ -71,6 +71,10 @@ At runtime the browser has exactly one, and it is unauthenticated:
 The cache is `localStorage`, so it survives tabs and returning visits within the TTL; three tabs
 make one API call. Blocked storage (private mode, quota) fails silently and just refetches.
 
+**Private reviews (separate Worker).** `/review*` on the apex and `www` routes to the review Worker.
+It verifies the Cloudflare Access assertion before reading KV; other paths the route catches
+(such as `/reviews`) pass through to Pages. See [REVIEW.md](REVIEW.md).
+
 **Delivery (build time, authenticated).** The `deploy` job in `.github/workflows/ci.yml` runs
 after `check` passes on a push to `master` and uploads `dist/` to Cloudflare Pages project
 `dirtyredz-com` via `cloudflare/wrangler-action` (`pages deploy`). It authenticates with GitHub

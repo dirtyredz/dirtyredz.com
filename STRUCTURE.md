@@ -4,7 +4,7 @@
 
 Personal portfolio site for David "Dirtyredz" McClain — game mods & servers, software
 projects, and an about page. **Vite 6 + React 18 + react-router 7**, plain CSS (no
-CSS framework, no state library; node:test for `src/lib` logic). Static SPA deployed on **Cloudflare
+CSS framework, no state library; node:test for `src/lib` and the review tools). Static SPA deployed on **Cloudflare
 Pages** (project `dirtyredz-com`, production branch `master`: `npm run build` → publish
 `dist/`, Node pinned via `.node-version`; `public/_redirects` provides the `/*` →
 `/index.html` SPA fallback so React Router owns client-side routes). Production deploys
@@ -25,6 +25,13 @@ unreachable. Every page renders the same `Card` component off that one shape, de
 .                        # config + docs only (package.json, vite.config.js, .node-version, index.html, README, STRUCTURE.md, AGENTS.md, CLAUDE.md, docket.json, eslint.config.js, .prettierrc.json, .prettierignore, .editorconfig)
 ├── scripts/             # manual maintenance tooling (Node, run via npm scripts)
 │   └── generate-fallback.mjs  # npm run gen:fallback — rewrites data/mods.js + projects.js
+│   └── review/          # private review tooling
+│       ├── mint-tokens.ps1    # owner-run once: mint the two tokens into 1Password
+│       ├── setup.ps1          # Access app, KV namespace, Worker deploy
+│       ├── publish.ps1/.mjs   # inventory a file or folder and upload it to KV
+│       ├── namespace.json     # KV namespace title shared by setup and publish
+│       └── publish.test.mjs  setup.test.mjs  test-shell.mjs
+├── review-worker/       # Wrangler config for the protected /review routes
 ├── .github/workflows/   # CI + gated deploy: ci.yml (check: format:check, lint, test, build; deploy)
 ├── docs/                # the living-doc set (ARCHITECTURE, DECISIONS, FEATURES, ROADMAP, GOTCHAS, BACKLOG (pointer to items/)) + items/ (Docket work items)
 ├── public/              # served verbatim at / — fonts, img, favicon, manifest, _redirects
@@ -47,13 +54,17 @@ unreachable. Every page renders the same `Card` component off that one shape, de
     ├── lib/             # external-service clients + their domain rules
     │   ├── github.js     # GitHub API fetch, mod/project heuristics, overrides, cache
     │   └── github.test.mjs  # node:test: pagination (co-located; `npm test`)
+    ├── review/          # separate Cloudflare Worker; React never imports it
+    │   ├── worker.js    # routing, KV reads, pages (+ worker.test.mjs)
+    │   ├── access.js    # Access JWT verification + signing-key cache
+    │   └── keys.js      # KV keys, MIME, TTL (shared with publish)
     └── styles/
         └── global.css   # design tokens (CSS vars) + base/layout rules
 ```
 
 **Enforced homes:**
 
-- `src/review/` — separate Cloudflare Worker entry in `worker.js`, with shared KV keys, MIME and retention in `keys.js`. React never imports these modules.
+- `src/review/` — separate Cloudflare Worker entry in `worker.js`, Access JWT checks in `access.js` and shared KV keys, MIME and retention in `keys.js`. React never imports these modules.
 - `scripts/review/` — PowerShell setup and publication, with Node publication importing only the shared review rules. Both review directories keep co-located `node:test` coverage in `npm test`.
 - `review-worker/` — isolated Wrangler configuration for the protected routes. See [REVIEW.md](docs/REVIEW.md).
 - `src/pages/` — one route component per file, plus its co-located page CSS
@@ -74,19 +85,21 @@ verbatim and holds assets only, never code.
 
 ## Components
 
-| Component                      | Responsibility                                                                                 | Key files                                                                                                                                   | Depends on                                                           |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Entry / shell                  | Mount React, declare routes, scroll-reset, frame every page                                    | `src/main.jsx`, `src/App.jsx`                                                                                                               | react-router, `components/`, `pages/`, `styles/global.css`           |
-| Pages                          | One per route; compose cards + copy, own their page CSS                                        | `src/pages/*.jsx`                                                                                                                           | `hooks/`, `components/Card.jsx`, `data/site.js`                      |
-| Shared UI                      | Nav (scroll state, mobile menu), Footer, Card + CardSkeleton                                   | `src/components/*.jsx`                                                                                                                      | react-router, `data/site.js`                                         |
-| Data access                    | Fetch/classify GitHub repos; merge manual entries; fall back offline                           | `src/lib/github.js`, `src/hooks/useGithub.js`                                                                                               | `data/manual.js`, `data/mods.js`, `data/projects.js`, `localStorage` |
-| Presentation behaviour         | Scroll-into-view reveal animation                                                              | `src/hooks/useReveal.js`                                                                                                                    | IntersectionObserver                                                 |
-| Content                        | Everything editable without touching a component (`mods.js`/`projects.js` excepted: generated) | `src/data/*.js`                                                                                                                             | —                                                                    |
-| Tests                          | node:test for `lib/` logic (GitHub pagination), run by `npm test`                              | `src/lib/github.test.mjs`                                                                                                                   | `src/lib/github.js`                                                  |
-| Fallback regeneration          | Manual: live fetch → site's own classifier → rewrite the two fallback files                    | `scripts/generate-fallback.mjs`                                                                                                             | `src/lib/github.js`, GitHub API                                      |
-| Styling                        | Design tokens + base rules; page/component CSS co-located with its JSX                         | `src/styles/global.css`, `src/**/*.css`                                                                                                     | —                                                                    |
-| Quality gates (lint/format/CI) | ESLint + Prettier checks and CI on push/PR                                                     | `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `.github/workflows/ci.yml`; npm scripts `lint`, `format`, `format:check`, `test` | npm scripts, GitHub Actions                                          |
-| Build & deploy                 | Dev server (tunnel hosts allowed), production build, SPA redirect                              | `vite.config.js`, `.node-version`, `public/_redirects`, `.github/workflows/ci.yml` (deploy job)                                             | Vite, Cloudflare Pages, `cloudflare/wrangler-action`                 |
+| Component                      | Responsibility                                                                                  | Key files                                                                                                                                   | Depends on                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Entry / shell                  | Mount React, declare routes, scroll-reset, frame every page                                     | `src/main.jsx`, `src/App.jsx`                                                                                                               | react-router, `components/`, `pages/`, `styles/global.css`                 |
+| Pages                          | One per route; compose cards + copy, own their page CSS                                         | `src/pages/*.jsx`                                                                                                                           | `hooks/`, `components/Card.jsx`, `data/site.js`                            |
+| Shared UI                      | Nav (scroll state, mobile menu), Footer, Card + CardSkeleton                                    | `src/components/*.jsx`                                                                                                                      | react-router, `data/site.js`                                               |
+| Data access                    | Fetch/classify GitHub repos; merge manual entries; fall back offline                            | `src/lib/github.js`, `src/hooks/useGithub.js`                                                                                               | `data/manual.js`, `data/mods.js`, `data/projects.js`, `localStorage`       |
+| Presentation behaviour         | Scroll-into-view reveal animation                                                               | `src/hooks/useReveal.js`                                                                                                                    | IntersectionObserver                                                       |
+| Content                        | Everything editable without touching a component (`mods.js`/`projects.js` excepted: generated)  | `src/data/*.js`                                                                                                                             | —                                                                          |
+| Tests                          | node:test run by `npm test`: GitHub pagination, review Worker, publish, setup and token minting | `src/lib/github.test.mjs`, `src/review/worker.test.mjs`, `scripts/review/*.test.mjs`                                                        | the modules under test                                                     |
+| Private reviews                | Access-gated Worker over expiring KV items                                                      | `src/review/*.js`, `review-worker/wrangler.jsonc`                                                                                           | `jose`, Cloudflare Access + KV                                             |
+| Review tooling                 | Mint tokens, provision, publish                                                                 | `scripts/review/*`                                                                                                                          | `src/review/keys.js`, `wrangler`, `markdown-it`, 1Password CLI (mint only) |
+| Fallback regeneration          | Manual: live fetch → site's own classifier → rewrite the two fallback files                     | `scripts/generate-fallback.mjs`                                                                                                             | `src/lib/github.js`, GitHub API                                            |
+| Styling                        | Design tokens + base rules; page/component CSS co-located with its JSX                          | `src/styles/global.css`, `src/**/*.css`                                                                                                     | —                                                                          |
+| Quality gates (lint/format/CI) | ESLint + Prettier checks and CI on push/PR                                                      | `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `.github/workflows/ci.yml`; npm scripts `lint`, `format`, `format:check`, `test` | npm scripts, GitHub Actions                                                |
+| Build & deploy                 | Dev server (tunnel hosts allowed), production build, SPA redirect                               | `vite.config.js`, `.node-version`, `public/_redirects`, `.github/workflows/ci.yml` (deploy job)                                             | Vite, Cloudflare Pages, `cloudflare/wrangler-action`                       |
 
 ## Structural debt
 

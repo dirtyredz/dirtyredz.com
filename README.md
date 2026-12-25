@@ -16,7 +16,7 @@ Checks (also run by GitHub Actions CI on push/PR to `master`):
 npm run lint          # ESLint 9 (flat config)
 npm run format        # Prettier, write
 npm run format:check  # Prettier, check only
-npm test              # node:test for src/lib
+npm test              # node:test for src/lib, the review Worker and review scripts
 ```
 
 ## Build

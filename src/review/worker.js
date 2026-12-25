@@ -1,36 +1,5 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { authorized, signingKeys } from './access.js'
 import { fileKey, itemKey, mime, segment } from './keys.js'
-
-let issuerKeys
-function signingKeys(issuer) {
-  if (issuerKeys?.issuer !== issuer) {
-    issuerKeys = { issuer, keys: createRemoteJWKSet(new URL(issuer + '/cdn-cgi/access/certs')) }
-  }
-  return issuerKeys.keys
-}
-
-async function authorized(request, env, keys) {
-  const { ISSUER: issuer, AUDIENCE: audience, OWNER: owner } = env
-  const token = request.headers.get('Cf-Access-Jwt-Assertion')
-  if (
-    !token ||
-    !owner ||
-    !audience ||
-    !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer)
-  )
-    return false
-  try {
-    const { payload } = await jwtVerify(token, keys(issuer), {
-      issuer,
-      audience,
-      algorithms: ['RS256'],
-      requiredClaims: ['exp', 'email'],
-    })
-    return typeof payload.email === 'string' && payload.email.toLowerCase() === owner.toLowerCase()
-  } catch {
-    return false
-  }
-}
 
 const security = {
   'Cache-Control': 'private, no-store',
@@ -72,7 +41,7 @@ async function recent(kv) {
   )
 }
 
-export async function handle(request, env, keys = signingKeys) {
+export async function handle(request, env, keys = signingKeys, origin = fetch) {
   const url = new URL(request.url)
   function respond(status, body = null, headers = {}) {
     return new Response(request.method === 'HEAD' ? null : body, {
@@ -80,12 +49,10 @@ export async function handle(request, env, keys = signingKeys) {
       headers: { ...security, ...headers },
     })
   }
-  if (
-    url.protocol !== 'https:' ||
-    !['dirtyredz.com', 'www.dirtyredz.com'].includes(url.host) ||
-    !/^\/review(?:\/|$)/.test(url.pathname)
-  )
-    return respond(404)
+  if (!['dirtyredz.com', 'www.dirtyredz.com'].includes(url.host)) return respond(404)
+  // The /review* routes also catch neighbours such as /reviews; those belong to Pages.
+  if (!/^\/review(?:\/|$)/.test(url.pathname)) return origin(request)
+  if (url.protocol !== 'https:') return respond(404)
   if (!['GET', 'HEAD'].includes(request.method)) return respond(405, null, { Allow: 'GET, HEAD' })
   if (!(await authorized(request, env, keys))) return respond(403)
   const html = (body) => respond(200, body, { 'Content-Type': mime('index.html') })

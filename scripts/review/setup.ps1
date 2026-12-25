@@ -71,7 +71,10 @@ function Set-ReviewAccess {
         ($actual.allowed_idps -join ',') -ne $provider -or
         $policies.Count -ne 1 -or $policy.decision -ne 'allow' -or
         $policy.include.Count -ne 1 -or $policy.include[0].email.email -ne $env:REVIEW_OWNER -or
-        $policy.exclude.Count -or $policy.require.Count) { throw 'readback' }
+        $policy.exclude.Count -or $policy.require.Count -or
+        # The Worker verifies RS256 only, and no path may skip Access.
+        ($actual.assertion_alg -and $actual.assertion_alg -cne 'RS256') -or
+        @($actual.destinations | ForEach-Object { $_.overrides } | Where-Object { $_ }).Count) { throw 'readback' }
     $actual.aud
 }
 
@@ -99,9 +102,10 @@ function Start-ReviewSetup {
         $env:REVIEW_OWNER -notmatch '^[^\s@]+@[^\s@]+$' -or !(Test-Path $wrangler)) { throw 'settings' }
 
     $audience = Set-ReviewAccess
-    $spaces = @(Invoke-ReviewApi 'storage/kv/namespaces?per_page=1000' | Where-Object title -eq $config.name)
+    $title = (Get-Content -Raw -LiteralPath "$PSScriptRoot/namespace.json" | ConvertFrom-Json).title
+    $spaces = @(Invoke-ReviewApi 'storage/kv/namespaces?per_page=1000' | Where-Object title -eq $title)
     if (!$spaces.Count) {
-        $spaces = @(Invoke-ReviewApi 'storage/kv/namespaces' @{title = $config.name})
+        $spaces = @(Invoke-ReviewApi 'storage/kv/namespaces' @{title = $title})
     }
     if ($spaces.Count -ne 1 -or !$spaces[0].id) { throw 'namespace' }
     $config.kv_namespaces[0].id = $spaces[0].id
@@ -118,12 +122,13 @@ function Start-ReviewSetup {
 }
 
 $previous = @{}
-foreach ($key in 'WRANGLER_SEND_METRICS','WRANGLER_LOG_PATH','CI') {
+foreach ($key in 'WRANGLER_SEND_METRICS','WRANGLER_LOG_PATH','WRANGLER_LOG_SANITIZE','CI') {
     $previous[$key] = [Environment]::GetEnvironmentVariable($key)
 }
 try {
     $env:WRANGLER_SEND_METRICS = 'false'
     $env:WRANGLER_LOG_PATH = "$root/.tmp/wrangler.log"
+    $env:WRANGLER_LOG_SANITIZE = 'true'
     $env:CI = 'true'
     $logs = "$root/.tmp/owner-runs"
     New-Item -ItemType Directory -Force -Path $logs | Out-Null

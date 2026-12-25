@@ -1,7 +1,8 @@
 import { readFile, mkdir, writeFile, lstat } from 'node:fs/promises'
 import { basename, relative, parse, sep, isAbsolute } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { fileKey, itemKey, namespace, mime, segment, ttl } from '../../src/review/keys.js'
+import { fileKey, itemKey, mime, segment, ttl } from '../../src/review/keys.js'
+import namespace from './namespace.json' with { type: 'json' }
 
 export async function prepare({ project, root, files }, date = new Date()) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(project)) throw Error('project')
@@ -50,7 +51,7 @@ export async function prepare({ project, root, files }, date = new Date()) {
 
 export async function publish({ id, files }, api) {
   const matches = (await api('/storage/kv/namespaces?per_page=1000')).filter(
-    (n) => n.title === namespace,
+    (n) => n.title === namespace.title,
   )
   if (matches.length !== 1 || !matches[0].id) throw Error('namespace')
   const endpoint = '/storage/kv/namespaces/' + matches[0].id

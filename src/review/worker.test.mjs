@@ -66,11 +66,36 @@ test('all denials precede storage, including direct asset and redirect requests'
     'http://dirtyredz.com/review',
     'https://example.workers.dev/review',
     'https://example.pages.dev/review',
-    '/reviews',
   ])
     assert.equal((await handle(request(other), config, keys)).status, 404)
   assert.equal((await handle(request(path, valid, 'POST'), config, keys)).status, 405)
   assert.equal(reads, 0)
+})
+
+test('routes catch query strings on /review and pass neighbouring paths to Pages', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const config = JSON.parse(
+    await readFile(new URL('../../review-worker/wrangler.jsonc', import.meta.url)),
+  )
+  // Cloudflare matches the whole URL, query included; only a trailing wildcard covers it.
+  const routed = (url) =>
+    config.routes.some(({ pattern }) =>
+      url.slice('https://'.length).startsWith(pattern.slice(0, -1)),
+    ) && config.routes.every(({ pattern }) => pattern.endsWith('*'))
+  for (const host of ['dirtyredz.com', 'www.dirtyredz.com']) {
+    const url = 'https://' + host + '/review?x=1'
+    assert.ok(routed(url))
+    assert.equal((await handle(request(url, ''), env, keys)).status, 403)
+    for (const path of ['/reviews', '/review-notes?x']) {
+      const passed = request('https://' + host + path, '')
+      const fallback = new Response('pages')
+      const res = await handle(passed, env, keys, (got) => {
+        assert.equal(got, passed)
+        return fallback
+      })
+      assert.equal(res, fallback)
+    }
+  }
 })
 
 test('published gallery, recent pagination, files and direct assets', async () => {

@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "gen:fallback": "node scripts/generate-fallback.mjs",
-    "test": "node --test src/lib/github.test.mjs src/review/worker.test.mjs scripts/review/publish.test.mjs",
+    "test": "node --test src/lib/github.test.mjs src/review/worker.test.mjs scripts/review/publish.test.mjs scripts/review/setup.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

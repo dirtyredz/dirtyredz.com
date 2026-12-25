@@ -50,7 +50,7 @@ per visit. Fixed dk-a6af2fff; `npm test` covers it (`src/lib/github.test.mjs`, n
 
 ## Checks are thin, but CI gates the deploy
 
-One node:test file covers github.js pagination; ESLint, Prettier and a GitHub Actions workflow
+node:test files cover github.js pagination and the review Worker and scripts; ESLint, Prettier and a GitHub Actions workflow
 (`.github/workflows/ci.yml`) check style and build. There is no typechecker. Since 2026-10-15 the workflow's `deploy` job
 (`needs: check`, pushes to `master` only) is the intended sole production deploy path, so a red `check`
 blocks it. It needs GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`;
