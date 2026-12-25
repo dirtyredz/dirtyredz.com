@@ -5,7 +5,7 @@
 
 ## The shape of the thing
 
-A static single-page React app. No backend, no database, no auth, no server-side
+The portfolio is separate from the [Access-protected review Worker](REVIEW.md), which reads expiring KV items. The React SPA has no backend, database, auth or server-side
 rendering. `npm run build` emits a `dist/` of static assets; Cloudflare Pages serves
 them. Everything the site knows, it learns in the browser at runtime.
 

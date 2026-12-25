@@ -9,6 +9,10 @@ commit dates. Entries before 2026-08 are inferred from the historical tree and m
 
 ---
 
+## 2026-12-25 — Keep private reviews outside Pages
+
+The [review Worker](REVIEW.md) checks a signed Access assertion and the owner's identity before reading KV. Keeping files out of Pages also keeps them off public deployment aliases. A script-blocking CSP limits galleries to static content. A dedicated KV-only publisher writes the item record after all files succeed, so partial uploads stay off the index. KV's native 60-day expiration avoids a pruning service. Only the separate setup token can change Access or deploy the Worker.
+
 ## 2026-10-15 — Production deploy moved to a CI-gated GitHub Actions job
 
 **Decision.** `ci.yml` gains a `deploy` job (`needs: check`, push to `master` only, concurrency group

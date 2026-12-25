@@ -40,7 +40,7 @@ What the site actually does. Status is `live` unless noted.
 
 Not gaps — choices. See [`DECISIONS.md`](DECISIONS.md).
 
-- No backend, database, or auth
+- The portfolio has no backend, database or auth. A separate [owner-only review Worker](REVIEW.md) serves temporary galleries.
 - No typechecker; ESLint + Prettier + CI added 2026-10-15, `npm test` (node:test) covers `lib/github.js` pagination
 - No state management library
 - No CSS framework or CSS-in-JS
