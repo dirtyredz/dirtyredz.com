@@ -1,9 +1,0 @@
-{
-  "name": "review-tools",
-  "private": true,
-  "type": "module",
-  "devDependencies": {
-    "markdown-it": "14.1.1",
-    "wrangler": "4.86.0"
-  }
-}

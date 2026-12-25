@@ -102,11 +102,6 @@ test('default is offline, live sends bytes and item last with 60 day TTL', async
 })
 
 test('Markdown keeps escaped HTML and relative image paths', async (t) => {
-  try {
-    import.meta.resolve('markdown-it')
-  } catch {
-    return t.skip('install scripts/review tools for Markdown')
-  }
   const { root } = await fixture(t)
   const path = join(root, 'A note.md')
   await writeFile(path, '# Heading\n\n<script>alert()</script>\n\n![picture](one.png)')

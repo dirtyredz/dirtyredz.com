@@ -6,7 +6,7 @@ param([switch]$DryRun, [switch]$Live)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $worker = "$root/review-worker"
-$wrangler = "$PSScriptRoot/node_modules/wrangler/bin/wrangler.js"
+$wrangler = "$root/node_modules/wrangler/bin/wrangler.js"
 
 function Invoke-ReviewApi($Path, $Body) {
     $params = @{
@@ -90,10 +90,8 @@ function Start-ReviewSetup {
     if (!$Live) {
         Write-Output 'Dry run: verify OTP and owner policy, bind KV, set secrets and deploy with previews disabled'
         $config.routes.pattern
-        if (Test-Path $wrangler) {
-            & node $wrangler deploy --dry-run --config "$worker/wrangler.jsonc" *> $null
-            if ($LASTEXITCODE) { throw 'bundle' }
-        } else { Write-Output 'Bundle not checked (review tools missing)' }
+        & node $wrangler deploy --dry-run --config "$worker/wrangler.jsonc" *> $null
+        if ($LASTEXITCODE) { throw 'bundle' }
         return
     }
     if (!$env:CLOUDFLARE_ACCOUNT_ID -or !$env:CLOUDFLARE_API_TOKEN -or

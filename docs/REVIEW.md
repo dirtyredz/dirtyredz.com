@@ -1,6 +1,6 @@
 # Private reviews
 
-Use Node 20 and PowerShell. Run `npm ci` in the repo and `npm install --prefix scripts/review` for the isolated, pinned publishing and deployment tools. The latter enables the Markdown test and Wrangler's local bundle check. Pages continues to deploy only `dist/`.
+Use Node 20 and PowerShell. Run `npm ci` in the repo; it installs the pinned publishing and deployment tools. Pages continues to deploy only `dist/`.
 
 ## Plan and run
 

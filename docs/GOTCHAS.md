@@ -87,6 +87,9 @@ is dashboard-only.
 
 Node version _is_ pinned in-repo, via `.node-version`.
 
+`cloudflare/wrangler-action` uses the wrangler already installed by `npm ci`, so the root
+`wrangler` devDependency also sets the version that deploys Pages.
+
 ## `categorize()` runs twice per repo
 
 Once in the `.filter()` that drops hidden repos, once inside `toItem()`. Harmless at this
