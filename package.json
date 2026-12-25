@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "gen:fallback": "node scripts/generate-fallback.mjs",
-    "test": "node --test src/lib/*.test.mjs",
+    "test": "node --test src/lib/github.test.mjs src/review/worker.test.mjs scripts/review/publish.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -28,6 +28,7 @@
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
     "prettier": "^3.9.10",
-    "vite": "^6.4.4"
+    "vite": "^6.4.4",
+    "jose": "6.3.1"
   }
 }

@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+scripts/review/node_modules/
 
 # testing
 /coverage
@@ -34,3 +35,10 @@ Thumbs.db
 # local launch scratch (recreated by the dev-server launcher)
 .claude-launch-tmp*
 .docket/
+.tmp/
+.wrangler/
+.env
+.dev.vars*
+docs/plans/review-page.md
+*.job.json
+*.job.md

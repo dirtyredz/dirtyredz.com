@@ -2,6 +2,9 @@ dist
 node_modules
 package-lock.json
 .docket
+.tmp
+.wrangler
+docs/plans/review-page.md
 docs/items
 public
 .claude/worktrees

@@ -53,6 +53,9 @@ unreachable. Every page renders the same `Card` component off that one shape, de
 
 **Enforced homes:**
 
+- `src/review/` — separate Cloudflare Worker entry in `worker.js`, with shared KV keys, MIME and retention in `keys.js`. React never imports these modules.
+- `scripts/review/` — PowerShell setup and publication, with Node publication importing only the shared review rules. Both review directories keep co-located `node:test` coverage in `npm test`.
+- `review-worker/` — isolated Wrangler configuration for the protected routes. See [REVIEW.md](docs/REVIEW.md).
 - `src/pages/` — one route component per file, plus its co-located page CSS
 - `src/components/` — shared UI reused by more than one page, plus its co-located CSS
 - `src/hooks/` — reusable React hooks (data fetching, DOM behaviour); no markup

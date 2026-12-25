@@ -1,0 +1,14 @@
+{
+  "name": "dirtyredz-review",
+  "main": "../src/review/worker.js",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "dirtyredz.com/review", "zone_name": "dirtyredz.com" },
+    { "pattern": "dirtyredz.com/review/*", "zone_name": "dirtyredz.com" },
+    { "pattern": "www.dirtyredz.com/review", "zone_name": "dirtyredz.com" },
+    { "pattern": "www.dirtyredz.com/review/*", "zone_name": "dirtyredz.com" }
+  ],
+  "kv_namespaces": [{ "binding": "REVIEWS", "id": "SET_BY_SETUP" }]
+}
