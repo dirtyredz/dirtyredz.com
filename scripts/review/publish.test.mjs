@@ -77,7 +77,7 @@ test('default is offline, live sends bytes and item last with 60 day TTL', async
 test('Markdown keeps escaped HTML and relative image paths', async (t) => {
   const { root } = await fixture(t)
   const path = join(root, 'A note.md')
-  await writeFile(path, '# Heading\n\n<script>alert()</script>\n\n![picture](one.png)')
+  await writeFile(path, '\ufeff# Heading\n\n<script>alert()</script>\n\n![picture](one.png)')
   const item = await prepare({ project: 'demo', root: path, files: [{ path, size: 1 }] })
   assert.equal(item.files[0].name, 'A%20note.md')
   const html = item.files[0].body.toString()

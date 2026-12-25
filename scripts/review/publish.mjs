@@ -40,7 +40,7 @@ export async function prepare({ project, root, files }, date = new Date()) {
       markdown ??= new (await import('markdown-it')).default({ html: false })
       body = Buffer.from(
         '<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{max-width:48rem;margin:auto;padding:1rem;font:1rem/1.6 system-ui;overflow-wrap:anywhere}img{max-width:100%}pre{overflow:auto}</style>' +
-          markdown.render(body.toString('utf8')),
+          markdown.render(new TextDecoder().decode(body)), // TextDecoder drops a BOM
       )
     }
     result.files.push({ name, body })
