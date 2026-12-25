@@ -104,8 +104,10 @@ const mintFake = `
  $global:failCreate=$false
  $global:existing='[]'
  function Read-Host($Prompt,[switch]$AsSecureString) {
-   if($AsSecureString){ConvertTo-SecureString 'bootstrap-value' -AsPlainText -Force}
-   else{'reader' + [char]64 + 'invalid'}
+   $value=if($Prompt -match 'email'){'reader' + [char]64 + 'invalid'}else{'bootstrap-value'}
+   # A real console transcript records plain input, never masked input.
+   if(!$AsSecureString){Write-Host $value; return $value}
+   ConvertTo-SecureString $value -AsPlainText -Force
  }
  function op {
    $calls.Add('vault ' + $args[1])
@@ -151,11 +153,18 @@ function mint(scenario) {
 
 test('token mint stores both tokens, then deletes only the throwaway', () => {
   const out = mint(`
+ $transcript=Join-Path $PWD ('transcript-' + [guid]::NewGuid() + '.txt')
+ Start-Transcript -LiteralPath $transcript | Out-Null
  & $script -AccountId $account -ZoneId $zone -Live
+ Stop-Transcript | Out-Null
+ $text=Get-Content -Raw -LiteralPath $transcript
+ Remove-Item -LiteralPath $transcript
+ 'RECORDED ' + ($text.Contains('Deleted the throwaway token') -and !$text.Contains('reader' + [char]64 + 'invalid'))
  'CALLS ' + ($calls -join ';')
  'TEMPLATE ' + $global:template
 `)
   assert.match(out, /^OK\s*$/m)
+  assert.match(out, /^RECORDED True\s*$/m)
   const calls = /^CALLS (.*)$/m.exec(out)[1].trim().split(';')
   assert.equal(calls[0], 'vault list')
   assert.deepEqual(

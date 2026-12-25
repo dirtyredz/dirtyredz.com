@@ -40,6 +40,11 @@ function Get-PermissionPolicy($Groups, $Scope, $Resource, $Names) {
     @{ effect = 'allow'; resources = @{ $Resource = '*' }; permission_groups = $selected }
 }
 
+function Read-Masked($Prompt) {
+    $secure = Read-Host $Prompt -AsSecureString
+    (New-Object Net.NetworkCredential('', $secure)).Password.Trim()
+}
+
 function Get-ReviewIssuer($Token) {
     # A new token can take a few seconds to reach every edge.
     for ($attempt = 1; ; $attempt++) {
@@ -74,9 +79,8 @@ function Start-TokenMint {
 
     Write-Host 'Open https://dash.cloudflare.com/profile/api-tokens'
     Write-Host 'Create a token from the template "Create additional tokens" and paste it below.'
-    $secure = Read-Host 'Throwaway token' -AsSecureString
-    $bootstrap = (New-Object Net.NetworkCredential('', $secure)).Password.Trim()
-    $owner = "$(Read-Host 'Owner login email')".Trim()
+    $bootstrap = Read-Masked 'Throwaway token'
+    $owner = Read-Masked 'Owner login email'
     if (!$bootstrap -or $owner -notmatch '^[^\s@]+@[^\s@]+$') { throw 'input' }
 
     Write-ReviewStep 'Verifying the throwaway token'
