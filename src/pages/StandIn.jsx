@@ -31,9 +31,10 @@ export default function StandIn() {
           A saved job <em>wouldn’t restart.</em>
         </h1>
         <p>
-          An independent check passed with a substitute for the part that runs jobs. It failed in
-          the real app because the agent couldn’t pick up where it left off. After the fix, the job
-          restarted and finished. The check passed before the change was merged.
+          An independent check passed with a substitute for the part that runs jobs. With the real
+          part in place, the app refused to restart the saved job, so the agent couldn&apos;t pick
+          up where it left off. After the fix, the job restarted and finished. The check passed
+          before the change was merged.
         </p>
       </div>
       <figure>

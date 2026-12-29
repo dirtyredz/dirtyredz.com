@@ -44,9 +44,10 @@ export default function Home() {
             <h2>A saved job wouldn’t restart.</h2>
             <p>Command Deck is the private app I built to direct and watch my AI agents.</p>
             <p>
-              An independent check passed with a substitute for the part that runs jobs. It failed
-              in the real app because the agent couldn’t pick up where it left off. After the fix,
-              the job restarted and finished. The check passed before the change was merged.
+              An independent check passed with a substitute for the part that runs jobs. With the
+              real part in place, the app refused to restart the saved job, so the agent
+              couldn&apos;t pick up where it left off. After the fix, the job restarted and
+              finished. The check passed before the change was merged.
             </p>
             <div className="actions">
               <Link className="button" to="/case-studies/stand-in">
