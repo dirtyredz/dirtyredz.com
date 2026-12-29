@@ -9,6 +9,12 @@ commit dates. Entries before 2026-08 are inferred from the historical tree and m
 
 ---
 
+## 2026-12-29 — Keep authored selections alongside the GitHub feed
+
+The opening pages explain decisions in a fixed order, independent of API availability and push dates. Projects retains the live archive below that selection. Mods keeps its game groups. Manual entries still win title collisions, including entries that now have public repositories.
+
+Private cases use approved prose and diagrams. Keep source material outside the public repository. GitHub remains the contact link.
+
 ## 2026-12-29 — Node 22 and a current Wrangler to clear Dependabot alerts (dk-6e8aadd1)
 
 **Decision.** `.node-version` moves from 20 to 22 and Wrangler is pinned at 4.177.0 (needs Node

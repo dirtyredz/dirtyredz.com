@@ -6,8 +6,7 @@ This is a personal portfolio site with a single developer and no release schedul
 to coordinate with, and no deadlines. Inventing phases and milestones for it would produce
 a document nobody reads and everybody has to maintain — which is worse than not having one.
 
-The site is **feature-complete for its purpose**: it shows the work, and it updates itself
-when a repo is pushed. It does not need to grow.
+The case studies and selected work change by hand. The Projects and Mods feeds update when public repositories change.
 
 ## What actually drives work here
 

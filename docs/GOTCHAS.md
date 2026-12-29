@@ -3,6 +3,10 @@
 Non-obvious traps. Everything here was verified against the source during the
 2026-09-17 baseline review, not assumed.
 
+## Public content extends beyond the visible page
+
+Vite copies all of `public/` and bundles manual details even when a disclosure starts closed. Inspect the build as well as the rendered copy. The feed can change independently of that build. The test script lists files explicitly, so new test files need a script edit.
+
 ## The cache is `localStorage`; bump the key when the item shape changes
 
 `readCache`/`writeCache` in `src/lib/github.js` use `localStorage`, key `dr_gh_repos_v3`, TTL 30 minutes

@@ -7,16 +7,12 @@
 
 The portfolio is separate from the [Access-protected review Worker](REVIEW.md), which reads expiring KV items. The React SPA has no backend, database, auth or server-side
 rendering. `npm run build` emits a `dist/` of static assets; Cloudflare Pages serves
-them. Everything the site knows, it learns in the browser at runtime.
+them. Home and How I work share the ordered workflow and update story. Home and Projects render the same three authored projects. Case pages own their narratives and diagrams.
 
-The one idea that makes this more than a template: **the portfolio assembles itself from
-the GitHub API instead of being hand-maintained.** Push a repo, and it appears on the
-site classified as a mod or a project, with no edit here.
-
-## Data flow
+## Data flow for Projects and Mods
 
 ```
-  page mounts → useGithub()
+  feed mounts → useGithub()
       │
       ▼
 ┌──────────────────┐  hit (< 30 min)   localStorage
@@ -105,14 +101,14 @@ a one-line change. This is deliberate and worth preserving.
 
 ## The card contract
 
-Every page renders the same `<Card>` off one item shape. Four independent producers emit
-it — `toItem()` in `lib/github.js`, and the three files in `src/data/`. The shape is
+Each feed renders the same `<Card>` off one item shape. Four independent producers emit
+it — `toItem()` in `lib/github.js`, and the manual and two generated lists in `src/data/`. The shape is
 declared once, as the JSDoc `@typedef CardItem` at the top of `src/lib/github.js` (the data
 boundary); all four producers and `Card.jsx` reference it. Documentation only: there is no
 TypeScript and no runtime validator.
 
 Common: `id, title, blurb, links[], year, tag`.
-Mods add `game`, `status`. Projects add `stack[]`. GitHub items add `stars`, `pushed`.
+Mods add `game`, `status`. Projects add `stack[]`. Manual entries include a `writeup` or a `caseStudy` route. GitHub items add `stars`, `pushed`.
 
 **`category`** is required on every `CardItem`: `toItem()` sets it, `manual.js` entries carry it,
 and `mods.js`/`projects.js` are generated from real `toItem()` output (`npm run gen:fallback`),
@@ -121,8 +117,8 @@ so they include it too. Only `splitRepos` filters on it (`mergeManual` calls it)
 ## Routing and delivery
 
 `src/main.jsx` mounts `<App>` inside `<BrowserRouter>`. `App.jsx` is the only place routes
-are declared — `/`, `/mods`, `/projects`, `/about`, `*` — and wraps them in `Nav` +
-`Footer` plus a `ScrollToTop` that resets scroll on every pathname change.
+are declared (see [routes](FEATURES.md)) and wraps them in `Nav` +
+`Footer` plus a `ScrollToTop` that follows fragments and otherwise resets scroll.
 
 Because routing is client-side, a deep link like `/mods` would 404 on a static host. The
 `public/_redirects` file (`/* /index.html 200`) hands every path to the SPA so React Router
@@ -134,7 +130,7 @@ can resolve it. Losing that file breaks every URL except `/`.
 pages ──┬──► hooks ──┬──► lib/github.js ──► data/site.js  (githubUser only)
         │            └──► data/  (manual, mods, projects)
         ├──► components
-        └──► data/site.js
+        └──► data/ (site, workflow, featuredProjects)
 ```
 
 `lib/github.js` has exactly one import: `githubUser` from `data/site.js`, the single source of
