@@ -41,10 +41,12 @@ export default function Home() {
               <path stroke="white" strokeWidth="6" d="M80 54l40 20m0-20L80 74" />
             </svg>
             <small>Command Deck · Before merge</small>
-            <h2>It passed with a stand-in. It failed with the real program.</h2>
+            <h2>A saved job wouldn’t restart.</h2>
+            <p>Command Deck is the private app I built to direct and watch my AI agents.</p>
             <p>
-              The program kept the higher effort setting but dropped the note that an agent had
-              requested it. When the job wouldn’t resume, an independent validator failed the build.
+              An independent check passed with a substitute for the part that runs jobs. It failed
+              in the real app because the agent couldn’t pick up where it left off. After the fix,
+              the job restarted and finished. The check passed before the change was merged.
             </p>
             <div className="actions">
               <Link className="button" to="/case-studies/stand-in">
@@ -60,28 +62,14 @@ export default function Home() {
       </div>
       <section>
         <div className="row">
-          <h2>Two tests of my process</h2>
+          <h2>What my checks missed</h2>
         </div>
-        <div className="pair">
-          <article>
-            <small>Command Deck · Caught before merge</small>
-            <h3>Could a saved job resume?</h3>
-            <p>
-              The job kept the higher effort setting. The program had dropped the note that the
-              agent asked for it, so the routing rules refused the job on resume. After the fix, the
-              job resumed and succeeded before the merge.
-            </p>
-            <Link className="link" to="/case-studies/stand-in">
-              See what failed
-            </Link>
-          </article>
-          <article id="update">
-            <UpdateStory />
-            <Link className="link" to="/how-i-work#evidence">
-              How I check outcomes
-            </Link>
-          </article>
-        </div>
+        <article id="update">
+          <UpdateStory />
+          <Link className="link" to="/how-i-work#evidence">
+            How I check outcomes
+          </Link>
+        </article>
       </section>
       <section>
         <div className="row">

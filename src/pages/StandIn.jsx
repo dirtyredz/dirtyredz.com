@@ -28,13 +28,12 @@ export default function StandIn() {
       <div className="intro">
         <small>Case study &nbsp; / &nbsp; Command Deck</small>
         <h1>
-          It passed with a stand-in.
-          <br />
-          <em>It failed with the real program.</em>
+          A saved job <em>wouldn’t restart.</em>
         </h1>
         <p>
-          An independent validator failed the build before merge. The real program refused to resume
-          a saved job. After the fix, that check passed and the change was merged.
+          An independent check passed with a substitute for the part that runs jobs. It failed in
+          the real app because the agent couldn’t pick up where it left off. After the fix, the job
+          restarted and finished. The check passed before the change was merged.
         </p>
       </div>
       <figure>

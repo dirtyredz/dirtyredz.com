@@ -33,6 +33,9 @@
     max-width: 66%;
     text-wrap: initial;
   }
+  .panel p:first-of-type {
+    max-width: 75%;
+  }
   .panel p {
     color: #dbced0;
     margin: 18px 0 22px;
@@ -125,5 +128,24 @@
     .panel p {
       margin: 14px 0 16px;
     }
+  }
+}
+
+@media (min-width: 781px) {
+  #update {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    column-gap: 40px;
+    align-content: start;
+  }
+  #update p:first-of-type {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-top: 0;
+  }
+  #update p:last-of-type {
+    grid-area: 3 / 2;
+  }
+  #update .link {
+    justify-self: start;
   }
 }
