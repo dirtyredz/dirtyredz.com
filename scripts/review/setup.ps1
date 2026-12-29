@@ -8,7 +8,7 @@ $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $worker = "$root/review-worker"
 $wrangler = "$root/node_modules/wrangler/bin/wrangler.js"
 
-function Invoke-ReviewApi($Path, $Body) {
+function Invoke-ReviewApi($Path, $Body, $Method = 'Post') {
     $params = @{
         Uri = "https://api.cloudflare.com/client/v4/accounts/$env:CLOUDFLARE_ACCOUNT_ID/$Path"
         Headers = @{ Authorization = "Bearer $env:CLOUDFLARE_API_TOKEN" }
@@ -16,7 +16,7 @@ function Invoke-ReviewApi($Path, $Body) {
         TimeoutSec = 45
     }
     if ($Body) {
-        $params.Method = 'Post'
+        $params.Method = $Method
         $params.Body = [Text.Encoding]::UTF8.GetBytes(($Body | ConvertTo-Json -Depth 12 -Compress))
         $params.ContentType = 'application/json'
     }
@@ -31,9 +31,32 @@ function Get-ReviewDomains($App) {
         Where-Object { $_ } | Sort-Object -Unique
 }
 
+function Get-ReviewAccess($Path, $Name, $Domains, $Provider) {
+    $actual = Invoke-ReviewApi $Path
+    $policies = @(Invoke-ReviewApi "$Path/policies")
+    $policy = $policies[0]
+    if ($actual.name -ne $Name -or $actual.type -ne 'self_hosted' -or !$actual.aud -or
+        $actual.app_launcher_visible -ne $false -or
+        ((Get-ReviewDomains $actual) -join ',') -ne ($Domains -join ',') -or
+        ($actual.allowed_idps -join ',') -ne $Provider -or
+        $policies.Count -ne 1 -or $policy.decision -ne 'allow' -or
+        $policy.include.Count -ne 1 -or $policy.include[0].email.email -ne $env:REVIEW_OWNER -or
+        $policy.exclude.Count -or $policy.require.Count -or
+        # The Worker verifies RS256 only, and no path may skip Access.
+        ($actual.assertion_alg -and $actual.assertion_alg -cne 'RS256') -or
+        @($actual.destinations | ForEach-Object { $_.overrides } | Where-Object { $_ }).Count) { throw 'readback' }
+    @{ app = $actual; policy = $policy }
+}
+
+# PUT replaces the whole object, so send back everything read except server-owned fields.
+function Copy-ReviewSettings($Object) {
+    $Object | Select-Object * -ExcludeProperty id, uid, aud, created_at, updated_at, reusable, app_count
+}
+
 function Set-ReviewAccess {
     $domains = @('dirtyredz.com/review', 'www.dirtyredz.com/review')
     $name = 'Private reviews'
+    $duration = '720h'
     $apps = @(Invoke-ReviewApi 'access/apps?per_page=100' | Where-Object {
         $_.name -eq $name -or ((Get-ReviewDomains $_) -match '^(www\.)?dirtyredz\.com/review(/|$)')
     })
@@ -51,6 +74,7 @@ function Set-ReviewAccess {
             domain = $domains[0]
             destinations = @($domains | ForEach-Object { @{type = 'public'; uri = $_} })
             app_launcher_visible = $false
+            session_duration = $duration
             allowed_idps = @($provider)
             policies = @(@{
                 name = 'Owner'
@@ -62,20 +86,26 @@ function Set-ReviewAccess {
     } else { $app = $apps[0] }
     if (!$app.id) { throw 'application' }
     $path = "access/apps/$($app.id)"
-    $actual = Invoke-ReviewApi $path
-    $policies = @(Invoke-ReviewApi "$path/policies")
-    $policy = $policies[0]
-    if ($actual.name -ne $name -or $actual.type -ne 'self_hosted' -or !$actual.aud -or
-        $actual.app_launcher_visible -ne $false -or
-        ((Get-ReviewDomains $actual) -join ',') -ne ($domains -join ',') -or
-        ($actual.allowed_idps -join ',') -ne $provider -or
-        $policies.Count -ne 1 -or $policy.decision -ne 'allow' -or
-        $policy.include.Count -ne 1 -or $policy.include[0].email.email -ne $env:REVIEW_OWNER -or
-        $policy.exclude.Count -or $policy.require.Count -or
-        # The Worker verifies RS256 only, and no path may skip Access.
-        ($actual.assertion_alg -and $actual.assertion_alg -cne 'RS256') -or
-        @($actual.destinations | ForEach-Object { $_.overrides } | Where-Object { $_ }).Count) { throw 'readback' }
-    $actual.aud
+    $current = Get-ReviewAccess $path $name $domains $provider
+    $policy = $current.policy
+    $staleApp = $current.app.session_duration -cne $duration
+    $stalePolicy = $policy.session_duration -and $policy.session_duration -cne $duration
+    if ($staleApp) {
+        $body = Copy-ReviewSettings $current.app
+        $body | Add-Member -Force session_duration $duration
+        $body | Add-Member -Force policies @(@{id = $policy.id; precedence = $policy.precedence})
+        $null = Invoke-ReviewApi $path $body 'Put'
+    }
+    if ($stalePolicy) {
+        $body = Copy-ReviewSettings $policy
+        $body | Add-Member -Force session_duration $duration
+        $base = if ($policy.reusable) { 'access' } else { $path }
+        $null = Invoke-ReviewApi "$base/policies/$($policy.id)" $body 'Put'
+    }
+    if ($staleApp -or $stalePolicy) { $current = Get-ReviewAccess $path $name $domains $provider }
+    if ($current.app.session_duration -cne $duration -or
+        ($current.policy.session_duration -and $current.policy.session_duration -cne $duration)) { throw 'session' }
+    $current.app.aud
 }
 
 function Install-ReviewWorker($Config, $Audience) {

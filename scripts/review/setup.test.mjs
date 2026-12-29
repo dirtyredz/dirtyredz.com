@@ -5,24 +5,43 @@ import { invoke } from './test-shell.mjs'
 
 await mkdir('.tmp', { recursive: true })
 
-test('setup creates or reuses exact owner policy before secrets and deploy, stops on conflict', () => {
-  const fake = `
+// Fakes for Cloudflare and wrangler: no network, nothing real is called.
+const setupFake = `
  $env:CLOUDFLARE_ACCOUNT_ID='fixture'
  $env:CLOUDFLARE_API_TOKEN='fixture'
  $env:REVIEW_ISSUER='https://fixture.cloudflareaccess.com'
  $env:REVIEW_OWNER='reader' + [char]64 + 'invalid'
  $env:WRANGLER_LOG_SANITIZE='false'
+ $global:puts=@{}
  $global:events=[Collections.Generic.List[string]]::new()
  function Test-Path { return $true }
- function Invoke-RestMethod($Uri,$Body) {
+ function Invoke-RestMethod($Uri,$Body,$Method) {
    $path=($Uri -split 'fixture/')[1].Split('?')[0]
    $events.Add($path)
+   if($Method -eq 'Put'){
+     $sent=[Text.Encoding]::UTF8.GetString($Body)|ConvertFrom-Json
+     $events.Add('PUT ' + $path)
+     $global:puts[$path]=$sent
+     $stored=$sent|ConvertTo-Json -Depth 12|ConvertFrom-Json
+     # Like the real API, anything the body leaves out is lost.
+     if($path -eq 'access/apps/app'){
+       $stored | Add-Member id app
+       $stored | Add-Member aud $global:app.aud
+       $stored.policies=$global:app.policies
+       $global:app=$stored
+     } elseif($path -eq 'access/apps/app/policies/owner') {
+       $stored | Add-Member id owner
+       $global:app.policies=@($stored)
+     } else { throw 'unexpected request' }
+     return @{success=$true;result=$stored}
+   }
    $result=switch ($path) {
      'access/apps' {
        if($Body){
          $global:app=[Text.Encoding]::UTF8.GetString($Body)|ConvertFrom-Json
          $app | Add-Member id app
          $app | Add-Member aud target
+         $app.policies[0] | Add-Member id owner
        }
        $global:app
      }
@@ -57,7 +76,10 @@ test('setup creates or reuses exact owner policy before secrets and deploy, stop
    $global:LASTEXITCODE=0
  }
  $global:wranglerLog=''
- & ../scripts/review/setup.ps1 -Live
+`
+
+test('setup creates or reuses exact owner policy before secrets and deploy, stops on conflict', () => {
+  const fake = `${setupFake} & ../scripts/review/setup.ps1 -Live
  $events -join ','
  if ($global:wranglerLog.Contains($env:REVIEW_OWNER) -or $env:WRANGLER_LOG_SANITIZE -ne 'false') { throw 'sanitize' }
  $events.Clear()
@@ -95,6 +117,45 @@ test('setup creates or reuses exact owner policy before secrets and deploy, stop
     /^access\/apps,access\/identity_providers,access\/apps\/app,access\/apps\/app\/policies,storage\/kv\/namespaces,secret,deploy$/,
   )
   for (const i of [5, 7, 9]) assert.doesNotMatch(lines[i], /storage|secret|deploy/)
+})
+
+test('setup lengthens an existing 24h session without touching identities, then stops writing', () => {
+  const fake = `${setupFake}
+ & ../scripts/review/setup.ps1 -Live
+ $app.session_duration='24h'
+ $app.policies[0] | Add-Member session_duration '24h'
+ $app | Add-Member http_only_cookie_attribute $true
+ $events.Clear()
+ & ../scripts/review/setup.ps1 -Live
+ $events -join ','
+ 'PUTS ' + ($puts | ConvertTo-Json -Depth 12 -Compress)
+ $events.Clear()
+ & ../scripts/review/setup.ps1 -Live
+ $events -join ','
+ `
+  const result = invoke('-Command', fake)
+  assert.equal(result.stderr, '', result.stdout)
+  assert.deepEqual(result.stdout.match(/^(OK|FAILED)/gm), ['OK', 'OK', 'OK'], result.stdout)
+  const lines = result.stdout.trim().split(/\r?\n/)
+  assert.match(lines[2], /PUT access\/apps\/app,.*PUT access\/apps\/app\/policies\/owner,/)
+  assert.doesNotMatch(lines.at(-1), /PUT/)
+  const puts = JSON.parse(/^PUTS (.*)$/m.exec(result.stdout)[1])
+  const app = puts['access/apps/app']
+  assert.equal(app.session_duration, '720h')
+  assert.equal(app.domain, 'dirtyredz.com/review')
+  assert.deepEqual(
+    app.destinations.map((d) => d.uri),
+    ['dirtyredz.com/review', 'www.dirtyredz.com/review'],
+  )
+  assert.deepEqual(app.allowed_idps, ['otp'])
+  assert.equal(app.app_launcher_visible, false)
+  assert.equal(app.http_only_cookie_attribute, true)
+  assert.deepEqual(app.policies, [{ id: 'owner', precedence: 1 }])
+  assert.ok(!('aud' in app) && !('id' in app))
+  const policy = puts['access/apps/app/policies/owner']
+  assert.equal(policy.session_duration, '720h')
+  assert.equal(policy.decision, 'allow')
+  assert.deepEqual(policy.include, [{ email: { email: ['reader', 'invalid'].join('@') } }])
 })
 
 // Fakes for Cloudflare, the vault CLI and the prompts: no network, nothing real is called.
