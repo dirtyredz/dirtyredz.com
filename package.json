@@ -31,6 +31,6 @@
     "markdown-it": "14.4.1",
     "prettier": "^3.9.10",
     "vite": "^6.4.6",
-    "wrangler": "4.86.0"
+    "wrangler": "4.177.0"
   }
 }

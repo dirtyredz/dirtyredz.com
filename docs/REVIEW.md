@@ -1,6 +1,6 @@
 # Private reviews
 
-Use Node 20 and PowerShell. Run `npm ci` in the repo; it installs the pinned publishing and deployment tools. Pages continues to deploy only `dist/`.
+Use Node 22 (22.19 or later) and PowerShell. Run `npm ci` in the repo; it installs the pinned publishing and deployment tools. Pages continues to deploy only `dist/`.
 
 ## Mint the tokens (owner, once)
 
