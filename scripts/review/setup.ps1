@@ -53,6 +53,14 @@ function Copy-ReviewSettings($Object) {
     $Object | Select-Object * -ExcludeProperty id, uid, aud, created_at, updated_at, reusable, app_count
 }
 
+# A policy's own duration overrides the app's; unset inherits it.
+function Get-ReviewDrift($Access, $Duration) {
+    @{
+        app = $Access.app.session_duration -cne $Duration
+        policy = $Access.policy.session_duration -and $Access.policy.session_duration -cne $Duration
+    }
+}
+
 function Set-ReviewAccess {
     $domains = @('dirtyredz.com/review', 'www.dirtyredz.com/review')
     $name = 'Private reviews'
@@ -88,23 +96,24 @@ function Set-ReviewAccess {
     $path = "access/apps/$($app.id)"
     $current = Get-ReviewAccess $path $name $domains $provider
     $policy = $current.policy
-    $staleApp = $current.app.session_duration -cne $duration
-    $stalePolicy = $policy.session_duration -and $policy.session_duration -cne $duration
-    if ($staleApp) {
+    $drift = Get-ReviewDrift $current $duration
+    if ($drift.app) {
         $body = Copy-ReviewSettings $current.app
         $body | Add-Member -Force session_duration $duration
         $body | Add-Member -Force policies @(@{id = $policy.id; precedence = $policy.precedence})
         $null = Invoke-ReviewApi $path $body 'Put'
     }
-    if ($stalePolicy) {
+    if ($drift.policy) {
         $body = Copy-ReviewSettings $policy
         $body | Add-Member -Force session_duration $duration
         $base = if ($policy.reusable) { 'access' } else { $path }
         $null = Invoke-ReviewApi "$base/policies/$($policy.id)" $body 'Put'
     }
-    if ($staleApp -or $stalePolicy) { $current = Get-ReviewAccess $path $name $domains $provider }
-    if ($current.app.session_duration -cne $duration -or
-        ($current.policy.session_duration -and $current.policy.session_duration -cne $duration)) { throw 'session' }
+    if ($drift.app -or $drift.policy) {
+        $current = Get-ReviewAccess $path $name $domains $provider
+        $drift = Get-ReviewDrift $current $duration
+        if ($drift.app -or $drift.policy) { throw 'session' }
+    }
     $current.app.aud
 }
 
