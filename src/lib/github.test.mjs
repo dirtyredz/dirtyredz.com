@@ -71,7 +71,7 @@ test('fetchRepos reads localStorage within the TTL and ignores it past the TTL',
   const first = await fetchRepos() // cold: fetches and writes
   assert.equal(calls, 1)
   const [key] = [...store.keys()]
-  assert.equal(key, 'dr_gh_repos_v2')
+  assert.equal(key, 'dr_gh_repos_v3')
 
   assert.deepEqual(await fetchRepos(), first) // warm: served from cache
   assert.equal(calls, 1)
@@ -98,4 +98,27 @@ test('splitRepos partitions items by category', () => {
     ['a', 'c'],
   )
   assert.deepEqual(projects, [b])
+})
+
+test('computer-use stays in projects despite its C# language', async () => {
+  globalThis.fetch = async () => page([{ ...repo(1), name: 'computer-use', language: 'C#' }])
+  const { projects, mods } = splitRepos(await fetchLiveItems())
+  assert.equal(mods.length, 0)
+  assert.equal(projects[0].title, 'computer-use')
+})
+
+test('public manual projects link to their repositories and private ones keep code private', async () => {
+  const { manualEntries } = await import('../data/manual.js')
+  const publicTitles = ['MoonlightTogether', 'Orange_Notification_Killer']
+  assert.deepEqual(
+    manualEntries.filter((item) => !item.private).map((item) => item.title),
+    publicTitles,
+  )
+  for (const item of manualEntries) {
+    if (item.private) assert.deepEqual(item.links, [])
+    else assert.equal(item.links[0].href, 'https://github.com/dirtyredz/' + item.title)
+    if (item.title === 'Agentic-Harness')
+      assert.equal(item.caseStudy, '/case-studies/agentic-harness')
+    else assert.ok(item.writeup.problem && item.writeup.choice && item.writeup.status)
+  }
 })

@@ -218,3 +218,23 @@
     animation: none;
   }
 }
+
+.card__body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.card summary:hover {
+  color: var(--red);
+}
+.card details p {
+  margin-top: 12px;
+  font-size: 1rem;
+  color: var(--text-dim);
+}
+.card details strong {
+  color: var(--text);
+}

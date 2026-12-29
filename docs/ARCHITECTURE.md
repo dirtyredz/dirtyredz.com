@@ -20,7 +20,7 @@ site classified as a mod or a project, with no edit here.
       │
       ▼
 ┌──────────────────┐  hit (< 30 min)   localStorage
-│ fetchRepos()     │ ◄──────────────── dr_gh_repos_v2
+│ fetchRepos()     │ ◄──────────────── dr_gh_repos_v3
 │ cache wrapper    │ ────────────────► (write on success)
 └──────────────────┘
       │ miss
@@ -64,7 +64,7 @@ At runtime the browser has exactly one, and it is unauthenticated:
 | Endpoint   | `GET https://api.github.com/users/<githubUser>/repos?per_page=100&sort=updated`, then `Link: rel="next"` pages (max `MAX_PAGES` = 10); one request when there is one page |
 | Auth       | none — no token is shipped to the browser, by design                                                                                                                      |
 | Rate limit | 60 requests/hour **per originating IP**, shared by every visitor behind that IP                                                                                           |
-| Cache      | `localStorage`, key `dr_gh_repos_v2`, TTL 30 minutes (older entries ignored), shared across tabs and visits                                                               |
+| Cache      | `localStorage`, key `dr_gh_repos_v3`, TTL 30 minutes (older entries ignored), shared across tabs and visits                                                               |
 | Timeout    | 8 s (`FETCH_TIMEOUT_MS`); an abort rejects and takes the fallback path                                                                                                    |
 | On failure | throw → `useGithub` catches → bundled snapshots, `usingFallback: true`                                                                                                    |
 

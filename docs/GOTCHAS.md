@@ -5,7 +5,7 @@ Non-obvious traps. Everything here was verified against the source during the
 
 ## The cache is `localStorage`; bump the key when the item shape changes
 
-`readCache`/`writeCache` in `src/lib/github.js` use `localStorage`, key `dr_gh_repos_v2`, TTL 30 minutes
+`readCache`/`writeCache` in `src/lib/github.js` use `localStorage`, key `dr_gh_repos_v3`, TTL 30 minutes
 (`CACHE_TTL = 30 * 60 * 1000`; older entries are ignored and refetched). It survives tabs and returning
 visits, so a visitor carries a stored copy of the `CardItem` shape: **change that shape and you must
 bump `CACHE_KEY`**, or returning visitors render stale-shaped data for up to 30 minutes. (v1 was

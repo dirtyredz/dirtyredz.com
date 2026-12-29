@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import './Card.css'
 
 export function CardSkeleton() {
@@ -71,6 +72,26 @@ export default function Card({ item }) {
 
         <h3 className="card__title">{title}</h3>
         {blurb && <p className="card__blurb">{blurb}</p>}
+
+        {item.caseStudy && (
+          <Link className="card__link" to={item.caseStudy}>
+            Read the case study →
+          </Link>
+        )}
+        {item.writeup && (
+          <details>
+            <summary>Project write-up</summary>
+            <p>
+              <strong>Problem:</strong> {item.writeup.problem}
+            </p>
+            <p>
+              <strong>A choice I made:</strong> {item.writeup.choice}
+            </p>
+            <p>
+              <strong>Where it stands:</strong> {item.writeup.status}
+            </p>
+          </details>
+        )}
 
         {(chips.some(Boolean) || shownLinks.length > 0) && (
           <div className="card__foot">

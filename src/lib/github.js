@@ -36,6 +36,8 @@
  * @property {string[]} [stack]  Projects only; chip labels.
  * @property {string|null} [image]  Optional screenshot path, e.g. "/img/x.png".
  * @property {boolean} [private]  Shows a "Private" badge; no repo link.
+ * @property {{problem:string, choice:string, status:string}} [writeup] Manual project details.
+ * @property {string} [caseStudy] Internal case study route.
  * @property {number} [stars]  GitHub items only.
  * @property {string} [pushed]  GitHub items only; ISO timestamp of last push.
  */
@@ -44,7 +46,7 @@ import { githubUser } from '../data/site.js'
 
 const API = `https://api.github.com/users/${githubUser}/repos?per_page=100&sort=updated`
 export const MAX_PAGES = 10 // hard cap on pagination (1000 repos); a runaway Link chain can't loop forever
-const CACHE_KEY = 'dr_gh_repos_v2'
+const CACHE_KEY = 'dr_gh_repos_v3'
 const CACHE_TTL = 30 * 60 * 1000 // 30 min
 export const FETCH_TIMEOUT_MS = 8000 // a hung request aborts -> rejects -> existing fallback path
 
@@ -103,6 +105,7 @@ export const REPO_OVERRIDES = {
     modPage: { label: 'Mod Portal', href: 'https://mods.factorio.com/mod/trains-via-interrupt' },
   },
   // Classification / display fixes
+  'computer-use': { category: 'project' },
   'Factorio-BP': { category: 'project' }, // a blueprint utility website, not a game mod
   'BrownsKarateAcademy.com': { title: 'Browns Karate Academy' }, // repo name reads badly as a title
   StopOnInn: {
