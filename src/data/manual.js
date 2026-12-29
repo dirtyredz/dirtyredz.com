@@ -81,11 +81,9 @@ export const manualEntries = [
   }),
   project('Resumes', {
     writeup: {
-      problem: 'A résumé changes over time, and copies drift apart.',
-      choice:
-        'One structured source file holds the content, and the documents are built from it. The generated files are never edited by hand, so a change happens in one place.',
-      status:
-        'The repository keeps versioned résumé source and builds documents from it. Older versions stay available as a record of how the content changed.',
+      problem: 'A résumé changes over time, and it is easy to lose track of earlier versions.',
+      choice: 'I keep it under version control, like any other project.',
+      status: 'Older versions stay available as a record of how the content changed.',
     },
     blurb: 'A versioned archive of résumé drafts and job-search tooling.',
     year: '2026',
