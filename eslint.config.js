@@ -3,7 +3,6 @@ import globals from 'globals'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
-import prettier from 'eslint-config-prettier'
 
 export default [
   {
@@ -34,6 +33,7 @@ export default [
       ...reactHooks.configs.recommended.rules,
       // Plain JS, no prop-types dependency; the <Card> item shape is documented in STRUCTURE.md.
       'react/prop-types': 'off',
+      'no-unexpected-multiline': 'off',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
@@ -41,5 +41,4 @@ export default [
     files: ['scripts/**', '**/*.test.mjs', 'vite.config.js', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node } },
   },
-  prettier,
 ]

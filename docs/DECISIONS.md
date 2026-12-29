@@ -9,6 +9,19 @@ commit dates. Entries before 2026-08 are inferred from the historical tree and m
 
 ---
 
+## 2026-12-29 — Node 22 and a current Wrangler to clear Dependabot alerts (dk-6e8aadd1)
+
+**Decision.** `.node-version` moves from 20 to 22 and Wrangler is pinned at 4.177.0 (needs Node
+22.19+). `eslint-config-prettier` is removed: the only enabled rule it turned off,
+`no-unexpected-multiline`, is now one line in `eslint.config.js`.
+
+**Why.** Patched `undici` and `sharp` only come with Wrangler releases that dropped Node 20, which is
+also end-of-life.
+
+**Rejected.** `overrides` under Wrangler 4.86 — keeps an unmaintained Node and runs Miniflare against
+dependency versions it was not built with. Removing `eslint-plugin-react` — about a quarter of the
+lockfile, but it would drop JSX lint checks such as `jsx-key`.
+
 ## 2026-12-25 — Keep private reviews outside Pages
 
 The [review Worker](REVIEW.md) checks a signed Access assertion and the owner's identity before reading KV. Keeping files out of Pages also keeps them off public deployment aliases. A script-blocking CSP limits galleries to static content. A dedicated KV-only publisher writes the item record after all files succeed, so partial uploads stay off the index. KV's native 60-day expiration avoids a pruning service. Only the separate setup token can change Access or deploy the Worker.
