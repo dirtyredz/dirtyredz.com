@@ -7,12 +7,18 @@ import Mods from './pages/Mods.jsx'
 import Projects from './pages/Projects.jsx'
 import About from './pages/About.jsx'
 import NotFound from './pages/NotFound.jsx'
+import StandIn from './pages/StandIn.jsx'
+import AgenticHarness from './pages/AgenticHarness.jsx'
+import CommandDeck from './pages/CommandDeck.jsx'
+import HowIWork from './pages/HowIWork.jsx'
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    const target = document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
   return null
 }
 
@@ -24,6 +30,10 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/case-studies/stand-in" element={<StandIn />} />
+          <Route path="/case-studies/agentic-harness" element={<AgenticHarness />} />
+          <Route path="/case-studies/command-deck" element={<CommandDeck />} />
+          <Route path="/how-i-work" element={<HowIWork />} />
           <Route path="/mods" element={<Mods />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/about" element={<About />} />

@@ -1,0 +1,134 @@
+.harness {
+  --gap: 22px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  column-gap: var(--gap);
+  font-size: 15px;
+}
+.harness ol {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: var(--gap);
+  list-style: none;
+  counter-reset: stage;
+}
+.harness li {
+  position: relative;
+  counter-increment: stage;
+  background: #17171c;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  line-height: 1.4;
+}
+.harness li:before {
+  content: '0' counter(stage);
+  color: var(--red);
+  font:
+    bold 14px Consolas,
+    monospace;
+}
+.harness li:not(:last-child):after {
+  position: absolute;
+  content: '→';
+  left: 100%;
+  width: var(--gap);
+  text-align: center;
+  top: 45%;
+  color: var(--red);
+}
+.harness strong {
+  display: block;
+  font: 800 21px var(--font-display);
+  margin: 8px 0;
+}
+.harness span {
+  display: block;
+  font-size: 14px;
+  color: #c4c4ce;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 12px;
+}
+.harness b {
+  color: var(--red);
+  display: block;
+}
+.request-path,
+.fix-path {
+  grid-column: 1/6;
+  text-align: center;
+  padding: 8px;
+  border: 1px solid #a54950;
+  border-bottom: none;
+  margin-inline: calc(10% - 10px);
+  border-radius: 12px 12px 0 0;
+  color: #f8c9cb;
+}
+.fix-path {
+  grid-column: 4/7;
+  border-top: none;
+  border-bottom: 1px solid #a54950;
+  border-radius: 0 0 12px 12px;
+  margin-inline: calc(16.67% - 8px);
+}
+@media (max-width: 1100px) {
+  .harness {
+    display: block;
+    max-width: 540px;
+    margin: auto;
+  }
+  .harness ol {
+    margin-inline: 12px;
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+  .request-path,
+  .fix-path {
+    border: 1px solid #a54950;
+    border-radius: 12px;
+    margin: 12px;
+  }
+  .harness li:not(:last-child):after {
+    top: 100%;
+    left: calc(50% - 11px);
+    content: '↓';
+  }
+  .harness li:nth-child(-n + 4) strong:before,
+  .harness li:nth-child(n + 4) strong:after {
+    position: absolute;
+    content: '';
+    top: -1px;
+    bottom: calc(-1px - var(--gap));
+    width: 12px;
+    right: 100%;
+    border-left: 1px solid #a54950;
+  }
+  .harness li:first-child strong:before,
+  .harness li:nth-child(4) strong:after {
+    border-top: 1px solid #a54950;
+    top: 50%;
+  }
+  .harness li:nth-child(n + 4) strong:after {
+    left: 100%;
+    right: auto;
+    border-left: 0;
+    border-right: 1px solid #a54950;
+  }
+  .harness li:nth-child(5) strong:before,
+  .harness li:last-child strong:after {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: -1px;
+    height: 50%;
+    width: 12px;
+    border-left: 1px solid #a54950;
+    border-bottom: 1px solid #a54950;
+  }
+  .harness li:last-child strong:after {
+    left: 100%;
+    border-left: 0;
+  }
+}

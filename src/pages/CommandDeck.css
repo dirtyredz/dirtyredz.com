@@ -1,0 +1,156 @@
+.deck {
+  max-width: 920px;
+  margin: auto;
+  font-size: 15px;
+  text-align: center;
+}
+.hierarchy {
+  position: relative;
+  padding-inline: 48px;
+}
+.station,
+.deck li,
+.monitor {
+  background: #19191e;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.station,
+.monitor {
+  display: block;
+  max-width: 360px;
+  margin: auto;
+}
+.deck strong {
+  display: block;
+  font: 800 23px var(--font-display);
+}
+.mailbox {
+  background: #301517;
+  border: 1px solid #933539;
+  border-radius: 8px;
+  margin-top: 12px;
+  padding: 10px;
+}
+.signals {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px 0;
+}
+.deck span {
+  display: block;
+  color: #ff9498;
+}
+.deck ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  gap: 16px;
+}
+.deck li {
+  position: relative;
+}
+.deck li:before,
+.deck li:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  height: 20px;
+  width: 1px;
+  background: #aa5056;
+}
+.deck li:before {
+  bottom: 100%;
+}
+.deck li:after {
+  top: 100%;
+}
+.deck ul:before,
+.deck ul:after {
+  content: '';
+  grid-column: 1/-1;
+  width: calc(66.667% + 5px);
+  margin: auto;
+  border-top: 1px solid #aa5056;
+}
+.deck ul {
+  row-gap: 19px;
+}
+.deck li span {
+  padding: 6px 0;
+}
+.monitor {
+  margin-top: 0;
+  border-color: #aa5056;
+}
+.direct {
+  position: absolute;
+  right: 0;
+  top: 52px;
+  bottom: 142px;
+  width: calc(50% - 180px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  writing-mode: vertical-rl;
+  border: 1px dashed #ff9498;
+  border-left: none;
+  border-radius: 0 12px 0 0;
+  pointer-events: none;
+  border-bottom: 0;
+  padding-left: calc(50% - 216px);
+}
+.direct:before {
+  content: '←';
+  position: absolute;
+  writing-mode: horizontal-tb;
+  top: -14px;
+  left: 0;
+  color: var(--red);
+  font-size: 18px;
+}
+
+.direct:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 48px;
+  border-top: 1px dashed #ff9498;
+}
+@media (max-width: 780px) {
+  .hierarchy {
+    padding: 0 30px 0 0;
+  }
+  .deck {
+    font-size: 14px;
+  }
+  .deck strong {
+    font-size: 18px;
+  }
+  .deck ul {
+    column-gap: 6px;
+  }
+  .deck li {
+    padding: 12px 4px;
+    overflow-wrap: anywhere;
+  }
+  .signals {
+    gap: 8px;
+  }
+  .direct {
+    width: 30px;
+    padding-left: 0;
+    bottom: 165px;
+  }
+  .direct:after {
+    width: 30px;
+  }
+  .station,
+  .monitor {
+    max-width: none;
+  }
+}

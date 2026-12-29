@@ -80,7 +80,9 @@ export default function Card({ item }) {
         )}
         {item.writeup && (
           <details>
-            <summary>Project write-up</summary>
+            <summary>
+              Project write-up<span className="visually-hidden"> for {title}</span>
+            </summary>
             <p>
               <strong>Problem:</strong> {item.writeup.problem}
             </p>

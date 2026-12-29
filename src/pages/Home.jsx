@@ -1,140 +1,96 @@
 import { Link } from 'react-router'
-import { useReveal } from '../hooks/useReveal.js'
-import { useGithub } from '../hooks/useGithub.js'
-import Card, { CardSkeleton } from '../components/Card.jsx'
-import { site, github, githubUser } from '../data/site.js'
+import Steps from '../components/Steps.jsx'
+import { workflow } from '../data/workflow.js'
+import SelectedProjects from '../components/SelectedProjects.jsx'
+import UpdateStory from '../components/UpdateStory.jsx'
 import './Home.css'
-
 export default function Home() {
-  const { loading, mods, projects } = useGithub()
-  useReveal([loading])
-
-  const featuredMods = mods.slice(0, 3)
-  const featuredProjects = projects.slice(0, 3)
-
   return (
-    <div className="home">
-      {/* HERO */}
-      <section className="hero">
-        <div className="container hero__inner">
-          <p className="hero__hi">
-            <span className="hero__dot"></span> Hey, I&#39;m {site.name.split(' ')[0]}
-          </p>
-          <h1 className="hero__title">
-            I&#39;m <span className="hl">Dirtyredz</span> —
-            <br />
-            <span className="nowrap">I build,</span> break, and <span className="hl">mod</span>{' '}
-            things.
-          </h1>
-          <p className="hero__lead">
-            Marine Corps veteran turned self-taught developer in {site.location}. This is my corner
-            of the internet — the game mods and servers I run, the software I make for fun, and
-            whatever else I&#39;m tinkering with. No sales pitch, just my stuff.
-          </p>
-          <div className="hero__cta">
-            <Link to="/mods" className="btn btn-primary">
-              See my mods
-            </Link>
-            <Link to="/projects" className="btn btn-ghost">
-              Browse projects
-            </Link>
+    <div className="portfolio">
+      <div className="opening">
+        <div className="hero">
+          <div className="bio">
+            <h1>
+              I lead AI agents <br />
+              from plan to <em>release.</em>
+            </h1>
+            <p>
+              I set the scope, make the technical decisions and decide whether the result meets the
+              goal.
+            </p>
+          </div>
+          <div className="panel">
+            <svg aria-hidden="true" viewBox="0 0 200 200">
+              <defs>
+                <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <circle cx="5" cy="5" r=".8" fill="#ff9191" />
+                </pattern>
+                <linearGradient id="plate" x2="1" y2="1">
+                  <stop stopColor="#ec242b" />
+                  <stop offset="1" stopColor="#650e18" />
+                </linearGradient>
+                <path id="layer" d="M30 64L100 27L170 64L100 101Z" />
+              </defs>
+              <path fill="url(#dots)" opacity=".45" d="M0 0h200v200H0z" />
+              <g stroke="#fa555c">
+                <use href="#layer" y="65" fill="#48101a" />
+                <use href="#layer" y="43" fill="#87121c" />
+                <path d="M30 64v65m140-65v65m-70-28v65" strokeDasharray="3 3" />
+                <use href="#layer" fill="url(#plate)" stroke="#ff9a99" />
+              </g>
+              <path stroke="white" strokeWidth="6" d="M80 54l40 20m0-20L80 74" />
+            </svg>
+            <small>Command Deck · Before merge</small>
+            <h2>It passed with a stand-in. It failed with the real program.</h2>
+            <p>
+              The program kept the higher effort setting but dropped the note that an agent had
+              requested it. When the job wouldn’t resume, an independent validator failed the build.
+            </p>
+            <div className="actions">
+              <Link className="button" to="/case-studies/stand-in">
+                Read the case →
+              </Link>
+              <Link className="link" to="/how-i-work">
+                How I work
+              </Link>
+            </div>
           </div>
         </div>
-      </section>
-
-      {/* WHAT I'M ABOUT */}
-      <section className="section container">
-        <div className="pillars">
-          <div className="pillar reveal">
-            <span className="pillar__num">01</span>
-            <h3>Mods &amp; servers</h3>
+        <Steps items={workflow} compact />
+      </div>
+      <section>
+        <div className="row">
+          <h2>Two tests of my process</h2>
+        </div>
+        <div className="pair">
+          <article>
+            <small>Command Deck · Caught before merge</small>
+            <h3>Could a saved job resume?</h3>
             <p>
-              Game modifications, modpacks, and the servers I host for friends and communities. The
-              stuff that made &quot;Dirtyredz&quot; a name in the first place.
+              The job kept the higher effort setting. The program had dropped the note that the
+              agent asked for it, so the routing rules refused the job on resume. After the fix, the
+              job resumed and succeeded before the merge.
             </p>
-            <Link to="/mods" className="pillar__link">
-              Explore mods →
+            <Link className="link" to="/case-studies/stand-in">
+              See what failed
             </Link>
-          </div>
-          <div className="pillar reveal">
-            <span className="pillar__num">02</span>
-            <h3>Software I make</h3>
-            <p>
-              Tools, components, and side projects I build because they&#39;re fun or because I
-              needed them. Some end up on npm, some just live on my machine.
-            </p>
-            <Link to="/projects" className="pillar__link">
-              See projects →
+          </article>
+          <article id="update">
+            <UpdateStory />
+            <Link className="link" to="/how-i-work#evidence">
+              How I check outcomes
             </Link>
-          </div>
-          <div className="pillar reveal">
-            <span className="pillar__num">03</span>
-            <h3>The story</h3>
-            <p>
-              Nine years in the Marine Corps, a red beard full of field dirt, and a career I fell
-              into and stuck with. Where the name comes from and who&#39;s behind it.
-            </p>
-            <Link to="/about" className="pillar__link">
-              About me →
-            </Link>
-          </div>
+          </article>
         </div>
       </section>
-
-      {/* FEATURED MODS */}
-      <section className="section container">
-        <div className="section-head reveal">
-          <div>
-            <span className="eyebrow">Featured</span>
-            <h2 className="section-title">Mods &amp; servers</h2>
-          </div>
-          <Link to="/mods" className="section-head__link">
-            All mods →
+      <section>
+        <div className="row">
+          <h2>Selected projects</h2>
+          <Link className="link" to="/projects">
+            All projects
           </Link>
         </div>
-        <div className="grid">
-          {loading
-            ? Array.from({ length: 3 }).map((_, i) => <CardSkeleton key={i} />)
-            : featuredMods.map((m) => <Card key={m.id} item={m} />)}
-        </div>
-      </section>
-
-      {/* FEATURED PROJECTS */}
-      <section className="section container">
-        <div className="section-head reveal">
-          <div>
-            <span className="eyebrow">Featured</span>
-            <h2 className="section-title">Things I&#39;ve built</h2>
-          </div>
-          <Link to="/projects" className="section-head__link">
-            All projects →
-          </Link>
-        </div>
-        <div className="grid">
-          {loading
-            ? Array.from({ length: 3 }).map((_, i) => <CardSkeleton key={i} />)
-            : featuredProjects.map((p) => <Card key={p.id} item={p} />)}
-        </div>
-      </section>
-
-      {/* CODE */}
-      <section className="section container">
-        <div className="connect reveal">
-          <div>
-            <span className="eyebrow">The code</span>
-            <h2 className="connect__title">It&#39;s all on GitHub.</h2>
-            <p className="connect__lead">
-              I&#39;m not on social media — no feeds, no DMs. If you want to see what I&#39;m
-              actually up to, the honest version lives in my repos: the mods, the tools, and this
-              very site.
-            </p>
-          </div>
-          <div className="connect__links">
-            <a href={github} target="_blank" rel="noreferrer" className="connect__pill">
-              github.com/{githubUser} ↗
-            </a>
-          </div>
-        </div>
+        <SelectedProjects compact />
       </section>
     </div>
   )
